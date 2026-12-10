@@ -1,5 +1,4 @@
 #功能：流式交互+会话存储+新建会话功能+一键生成游玩攻略功能+会话历史展示+加载历史会话+删除会话功能
-#本节解决的问题：侧边栏展示会话历史，加载历史会话和删除会话功能
 import streamlit as st
 import os
 from openai import OpenAI
@@ -38,7 +37,7 @@ system_prompt = """
     4.根据用户的语言进行回复
 """
 
-#初始化消息存储——————要放最上方，每次交互代码从上往下执行
+#初始化消息存储
 # st.session_state是一个空字典，内部的messages键对应的值是一个存储消息会话的列表
 # 如果每次交互后发现没有存储会话消息,则这个messages键对应的值定义为一个空字列表
 # 同理，如果每次交互后发现侧边栏输入框中没有存储城市、天数、预算或游玩兴趣，则这些输入框的默认值定义为空字符串
@@ -127,6 +126,7 @@ def delete_one_session(session):
                 st.session_state["money_"] = ""
                 st.session_state["hobby_"] = ""
                 st.session_state["file_name"] = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+                st.rerun()  # 重新运行当前页面,重新加载会话,否则虽然消息列表设为空,也是在页面加载完之后才为空,并不会重新加载页面
     except Exception as e:
         st.error(f"删除会话失败:{e}")
 
@@ -178,8 +178,8 @@ with st.sidebar:
 
 #创建与AI大模型交互的客户端对象
 client = OpenAI(
-    api_key=os.environ.get('DEEPSEEK_API_KEY'),#获取环境变量Deepseek-API-Key,防止API-key在这个页面显示出来
-                                                #DEEPSEEK_API_KEY就是环境变量的名字,值就是api-key的值
+    api_key="sk-3eab3532643449938bb8c90ec97948ac",#获取环境变量Deepseek-API-Key,这里提供一个我自己的API-key
+
     base_url="https://api.deepseek.com")
 
 #输入交互提示词
